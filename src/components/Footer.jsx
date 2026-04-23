@@ -1,17 +1,13 @@
-import React, { useContext } from 'react';
+import React from 'react';
 import PropTypes from 'prop-types';
-import { useIntl } from '@edx/frontend-platform/i18n';
 import { sendTrackEvent } from '@edx/frontend-platform/analytics';
-import { ensureConfig } from '@edx/frontend-platform';
-import { AppContext } from '@edx/frontend-platform/react';
-
-import messages from './Footer.messages';
-import LanguageSelector from './LanguageSelector';
-
-ensureConfig([
-  'LMS_BASE_URL',
-  'LOGO_TRADEMARK_URL',
-], 'Footer component');
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import {
+  faFacebookF,
+  faInstagram,
+  faXTwitter,
+  faYoutube,
+} from '@fortawesome/free-brands-svg-icons';
 
 const EVENT_NAMES = {
   FOOTER_LINK: 'edx.bi.footer.link',
@@ -22,17 +18,15 @@ const SiteFooter = ({
   onLanguageSelected,
   logo,
 }) => {
-  const intl = useIntl();
-  const { config } = useContext(AppContext);
+  const hasLegacyLanguageConfig = supportedLanguages.length > 0 && typeof onLanguageSelected === 'function';
+  const hasLegacyLogoConfig = Boolean(logo);
 
-  const showLanguageSelector = supportedLanguages.length > 0 && onLanguageSelected;
-
-  const externalLinkClickHandler = (event) => {
+  const externalLinkClickHandler = (event, labelOverride) => {
     const label = event.currentTarget.getAttribute('href');
     const eventName = EVENT_NAMES.FOOTER_LINK;
     const properties = {
       category: 'outbound_link',
-      label,
+      label: labelOverride || label,
     };
     sendTrackEvent(eventName, properties);
   };
@@ -40,28 +34,63 @@ const SiteFooter = ({
   return (
     <footer
       role="contentinfo"
-      className="footer d-flex border-top py-3 px-4"
+      className="footer mylango-footer"
+      data-has-legacy-language-selector={hasLegacyLanguageConfig}
+      data-has-legacy-logo={hasLegacyLogoConfig}
     >
-      <div className="container-fluid d-flex">
-        <a
-          className="d-block"
-          href={config.LMS_BASE_URL}
-          aria-label={intl.formatMessage(messages['footer.logo.ariaLabel'])}
-          onClick={externalLinkClickHandler}
-        >
-          <img
-            style={{ maxHeight: 45 }}
-            src={logo || config.LOGO_TRADEMARK_URL}
-            alt={intl.formatMessage(messages['footer.logo.altText'])}
-          />
-        </a>
-        <div className="flex-grow-1" />
-        {showLanguageSelector && (
-          <LanguageSelector
-            options={supportedLanguages}
-            onSubmit={onLanguageSelected}
-          />
-        )}
+      <div className="mylango-footer__container">
+        <p className="mylango-footer__copyright">
+          &copy; {new Date().getFullYear()}{' '}
+          <span className="mylango-footer__brand">MyLanGo</span>
+          <span>. All rights reserved</span>
+        </p>
+        <div className="mylango-footer__social">
+          <span className="mylango-footer__social-title">
+            Connect with us
+          </span>
+          <div className="mylango-footer__social-links">
+            <a
+              href="https://facebook.com"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mylango-footer__social-link"
+              aria-label="Facebook"
+              onClick={(event) => externalLinkClickHandler(event, 'Facebook')}
+            >
+              <FontAwesomeIcon icon={faFacebookF} />
+            </a>
+            <a
+              href="https://instagram.com"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mylango-footer__social-link"
+              aria-label="Instagram"
+              onClick={(event) => externalLinkClickHandler(event, 'Instagram')}
+            >
+              <FontAwesomeIcon icon={faInstagram} />
+            </a>
+            <a
+              href="https://twitter.com"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mylango-footer__social-link"
+              aria-label="X"
+              onClick={(event) => externalLinkClickHandler(event, 'X')}
+            >
+              <FontAwesomeIcon icon={faXTwitter} />
+            </a>
+            <a
+              href="https://youtube.com"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mylango-footer__social-link"
+              aria-label="YouTube"
+              onClick={(event) => externalLinkClickHandler(event, 'YouTube')}
+            >
+              <FontAwesomeIcon icon={faYoutube} />
+            </a>
+          </div>
+        </div>
       </div>
     </footer>
   );

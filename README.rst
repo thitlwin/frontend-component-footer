@@ -8,7 +8,9 @@ frontend-component-footer
 Purpose
 ********
 
-A generic footer for Open edX micro-frontend applications.  It includes a logo and an optional language selector dropdown.
+A custom MyLanGo copyright footer for Open edX micro-frontend applications.
+It renders a dark bottom bar with copyright text and social links, matching
+the CMS footer copyright section for consistent branding.
 
 ***************
 Getting Started
